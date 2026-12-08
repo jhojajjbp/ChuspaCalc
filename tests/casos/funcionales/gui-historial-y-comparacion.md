@@ -11,6 +11,7 @@
 - Diálogo de comparación: `DialogoCompararHistorial` en `src/chuspacalc/ui/dialogo_comparar_historial.py`.
 - Estadísticas de uso: `PanelEstadisticasUso` en `src/chuspacalc/ui/panel_estadisticas_uso.py`.
 - Comprobación de que los cálculos no se registran solos y de que el historial no se guarda entre reinicios.
+- Recarga y reutilización de entradas del historial (caso Bloqueado, ver `CALC-HIST-19`).
 
 **Fuera de esta suite:**
 
@@ -23,7 +24,7 @@
 - `PanelHistorial`, `PanelEstadisticasUso` y `DialogoCompararHistorial` solo aparecen en los archivos donde se definen. Ningún otro archivo los usa, así que no se abren desde los menús de la ventana.
 - Ninguna herramienta llama a `agregar_calculo`: los cálculos no se registran solos en el historial.
 - El historial vive solo en memoria. No hay persistencia en disco entre reinicios.
-- No existe una acción de "recargar entradas" hacia las herramientas. Solo se consultan con `obtener_historial` y `obtener_ultimo`.
+- No existe una acción de "recargar" ni "reutilizar" entradas del historial hacia los campos de una herramienta. Solo se consultan con `obtener_historial` y `obtener_ultimo`. Por eso `CALC-HIST-19` queda como caso Bloqueado.
 - El diálogo de comparación solo muestra dos entradas lado a lado. No calcula diferencias. Las diferencias las calcula `comparar.py`.
 - Por esto, los casos se ejecutan con Python en la terminal.
 
@@ -236,6 +237,16 @@
      `q=P([{'herramienta':'Ley de Ohm','carrera':'Electrica'},{'herramienta':'Ley de Ohm','carrera':'Electrica'},{'herramienta':'Tabla ASCII'}])`
      `print(q.generar_resumen(), q.generar_grafico_barras())"`
 - **Resultado esperado verificable:** `{'herramientas': {'Ley de Ohm': 2, 'Tabla ASCII': 1}, 'carreras': {'Electrica': 2}} [('Ley de Ohm', 2), ('Tabla ASCII', 1)]`
+
+### CALC-HIST-19
+- **Tipo:** Borde
+- **Escenario:** recarga y reutilización de una entrada del historial en los campos de una herramienta.
+- **Datos de entrada concretos:** una entrada registrada con `agregar_calculo('Ley de Ohm', {'voltaje':12,'resistencia':4}, {'corriente':3.0})`.
+- **Pasos de ejecución:**
+  1. Verificar que la funcionalidad existe: `Get-ChildItem src\chuspacalc -Recurse -Filter *.py | Select-String -Pattern 'reutilizar|recargar|cargar_entrada|usar_entrada' | Select-Object Filename, LineNumber, Line | Format-List`
+  2. Si no sale ninguna línea, la funcionalidad no está implementada en `dev`. Marcar el caso como Bloqueado y anotar en la columna Evidencia la salida vacía del paso 1.
+  3. Si en una rama posterior ya existe la funcionalidad: registrar la entrada con los datos indicados, abrir la herramienta Ley de Ohm, usar la acción de recarga de la entrada y comprobar que los campos Voltaje y Resistencia muestran `12` y `4`.
+- **Resultado esperado verificable:** en `dev` el paso 1 no devuelve ninguna línea y el caso queda **Bloqueado**. Condición de bloqueo: no existe en `dev` una acción de recarga o reutilización de entradas del historial. Cuando exista, el resultado esperado es que los campos de la herramienta se llenan con `12` y `4`.
 
 ## 4. Plantilla de registro de resultados
 
